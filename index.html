@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Branch Search</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f3f6f9;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 720px;
+  margin: auto;
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+h2 {
+  margin-top: 0;
+  color: #0b3d2e;
+}
+
+.search-box {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  outline: none;
+}
+
+.search-box:focus {
+  border-color: #0b3d2e;
+}
+
+.result {
+  padding: 15px 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.branch {
+  font-weight: 600;
+  color: #0b3d2e;
+  cursor: pointer;
+}
+
+.branch:hover {
+  text-decoration: underline;
+}
+
+.text {
+  font-size: 14px;
+  color: #555;
+  margin-top: 4px;
+}
+
+.no-result {
+  text-align: center;
+  color: #888;
+  padding: 15px;
+}
+
+.back-btn {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 10px 18px;
+  background: #0b3d2e;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.back-btn:hover {
+  background: #095c45;
+}
+
+#loading {
+  text-align: center;
+  color: #0b3d2e;
+  font-style: italic;
+  margin-top: 10px;
+}
+#analytics {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>🔍 Branch Search</h2>
+
+  <input
+    class="search-box"
+    id="search"
+    placeholder="Type keyword to search..."
+  >
+
+  <div id="loading"></div>
+  <div id="analytics"></div>
+  <div id="results"></div>
+
+  <a
+    class="back-btn"
+    href="https://jrguirjenccdpps-hue.github.io/PGC-Customer-Feedback/"
+  >
+    ⬅ Back
+  </a>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwCrTNlCRGE3MVHwaCl-uZIknEAlMaPBk3HO-7tfRAplME7bAJS3n9gojnli-kwfiOO/exec";
+let data = [];
+let typingTimer;
+const typingDelay = 300; // 300ms debounce
+
+const searchInput = document.getElementById("search");
+const resultsDiv = document.getElementById("results");
+const loadingDiv = document.getElementById("loading");
+const analyticsDiv = document.getElementById("analytics");
+
+// Fetch data once
+loadingDiv.innerText = "⏳ Loading data...";
+fetch(API_URL)
+  .then(r => r.json())
+  .then(j => {
+    data = j;
+    loadingDiv.innerText = "";
+  })
+  .catch(err => {
+    loadingDiv.innerText = "Failed to load data.";
+    console.error(err);
+  });
+
+// Auto-search while typing with debounce
+searchInput.addEventListener("input", () => {
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(searchData, typingDelay);
+});
+
+function searchData() {
+  const key = searchInput.value.toLowerCase().trim();
+  resultsDiv.innerHTML = "";
+  analyticsDiv.innerHTML = "";
+
+  if (!key) return;
+
+  loadingDiv.innerText = "⏳ Searching...";
+
+  let found = 0;
+
+  data.forEach(r => {
+    if ((r.b || "").toLowerCase().includes(key)) {
+      found++;
+      const d = document.createElement("div");
+      d.className = "result";
+      d.innerHTML = `
+        <div class="branch" onclick="copyText('${r.a.replace(/'/g,"\\'")}')">
+          ${r.a}
+        </div>
+        <div class="text">${r.b}</div>
+      `;
+      resultsDiv.appendChild(d);
+    }
+  });
+
+  loadingDiv.innerText = "";
+  analyticsDiv.innerText = `📊 ${found} result${found !== 1 ? "s" : ""} found`;
+
+  if (found === 0) {
+    resultsDiv.innerHTML = "<div class='no-result'>No matching results</div>";
+  }
+}
+
+function copyText(t) {
+  navigator.clipboard.writeText(t);
+  alert("Copied: " + t);
+}
+</script>
+
+</body>
+</html>
